@@ -132,6 +132,10 @@
   .sug.used{opacity:.55}
   .sug-empty{padding:14px;color:var(--muted);font-size:14px;text-align:center}
   .hint{margin:2px 2px 14px;color:var(--muted2);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .chron-note{
+    margin:0 2px 12px;padding:8px 12px;border-radius:10px;font-size:12.5px;line-height:1.45;
+    color:#d9def7;background:rgba(255,201,60,.08);border:1px solid rgba(255,201,60,.35);
+  }
   .hint span{white-space:nowrap}
 
   /* ---------- Game area ---------- */
@@ -200,6 +204,7 @@
   .cell.weap .hit-w{font-weight:900}
 
   .cell.year{flex-direction:row;gap:6px;font-size:17px}
+  .cell.year .chron-date{font-size:13px;letter-spacing:0}
   .cell.stat .num{font-size:21px;line-height:1}
   .cell.stat .arrow{position:absolute;top:5px;right:6px;opacity:.95}
 
@@ -323,12 +328,13 @@
     .sug{padding:9px 8px;min-height:48px}
     .sug .nm{font-size:15px}
     .hint{font-size:11px;gap:6px;margin:2px 2px 8px;display:none} /* подсказки и так в «Как играть» */
+    .chron-note{font-size:11.5px;padding:7px 10px;margin:0 0 8px}
 
     /* --- board: name above, five compact cells in one row --- */
     .board{padding:8px;border-radius:14px}
     .head-row{grid-template-columns:minmax(0,1.1fr) repeat(4,1fr) minmax(0,1.5fr) 42px;gap:4px;margin-bottom:6px}
     .head-row [data-i18n="th.weapons"]{display:none}
-    .head-row div{font-size:8.5px;letter-spacing:.02em;padding:2px 0}
+    .head-row div{font-size:8.5px;letter-spacing:.02em;padding:2px 0;line-height:1.15}
 
     .row{
       grid-template-columns:minmax(0,1.1fr) repeat(4,1fr) minmax(0,1.5fr) 42px;
@@ -450,6 +456,7 @@
       <button class="btn primary" id="btnGuess" type="button" style="padding:0 22px" title="Guess (Enter)" data-i18n-attr="title:btn.guess.title"><span data-i18n="btn.guess">Guess</span></button>
     </div>
   </div>
+  <div class="chron-note" id="chronLegend" style="display:none" data-i18n="chron.legend"></div>
   <div class="hint">
     <span data-i18n="hint.keys">↑↓ pick · Enter guess</span>
     <span data-i18n="hint.colors">Numbers: green = exact, amber = ±1–2, red = ±3 or more (no direction)</span>
@@ -681,6 +688,7 @@ const I18N = {
     "btn.hint.none": "Not enough tries left for a hint",
     "mode.classic": "classic",
     "mode.chronicle": "chronicle",
+    "chron.legend": "Chronicle mode compares the exact release date (DD.MM.YY); green = same date, amber = within 45 days, red = further apart.",
     "search.placeholder": "Start typing a legend's name…",
     "search.aria": "Search legend",
     "search.clear": "Clear",
@@ -698,7 +706,7 @@ const I18N = {
     "th.spd": "Spd",
     "th.weapons": "Weapons",
     "th.year": "Year",
-    "th.date": "Date",
+    "th.date": "Exact date",
     "th.help.str": "Strength",
     "th.help.dex": "Dexterity",
     "th.help.def": "Defense",
@@ -723,7 +731,7 @@ const I18N = {
     "help.l5": "The <b>💡 Weapon</b> button reveals the answer's first weapon but costs {n} tries.",
     "help.l6": "The <b>🎲 New game</b> button picks a new random legend every time — play as long as you like.",
     "help.settings": "Settings",
-    "help.opt.chronicle": "Chronicle mode: compare the exact release date instead of the year",
+    "help.opt.chronicle": "Chronicle mode: compare the exact release date (DD.MM.YY) instead of just the year",
     "help.opt.autoNew": "Start the next legend automatically after a win",
     "help.presets": "Difficulty presets",
     "help.ok": "Got it",
@@ -795,6 +803,7 @@ const I18N = {
     "btn.hint.none": "Недостаточно попыток для подсказки",
     "mode.classic": "классика",
     "mode.chronicle": "хроника",
+    "chron.legend": "«Хроника» сравнивает точную дату выхода (ДД.ММ.ГГ): зелёный — та же дата, янтарный — в пределах 45 дней, красный — дальше.",
     "search.placeholder": "Начни вводить имя легенды…",
     "search.aria": "Поиск легенды",
     "search.clear": "Очистить",
@@ -812,7 +821,7 @@ const I18N = {
     "th.spd": "Скор.",
     "th.weapons": "Оружие",
     "th.year": "Год",
-    "th.date": "Дата",
+    "th.date": "Точная дата",
     "th.help.str": "Сила",
     "th.help.dex": "Ловкость",
     "th.help.def": "Защита",
@@ -837,7 +846,7 @@ const I18N = {
     "help.l5": "Кнопка <b>💡 Оружие</b> открывает первое оружие ответа, но отнимает {n} попытки.",
     "help.l6": "Кнопка <b>🎲 Новая игра</b> каждый раз загадывает новую случайную легенду — играть можно бесконечно.",
     "help.settings": "Настройки",
-    "help.opt.chronicle": "Режим «Хроника»: точная дата релиза вместо года",
+    "help.opt.chronicle": "Режим «Хроника»: точная дата выхода (ДД.ММ.ГГ) вместо года",
     "help.opt.autoNew": "После победы автоматически загадывать следующую легенду",
     "help.presets": "Пресеты сложности",
     "help.ok": "Понятно",
@@ -1531,7 +1540,8 @@ function renderRow(g, index){
   yc.className = "cell year " + ev.year.kind;
   if (ev.year.chronicle){
     yc.classList.add("chronicle");
-    yc.innerHTML = "<span>📅 " + ev.year.label.slice(5) + "</span>";
+    // ГГГГ-ММ-ДД целиком: без года все легенды 2014 года выглядели одинаково.
+    yc.innerHTML = '<span class="chron-date">' + shortDate(ev.year.label) + "</span>";
   } else {
     yc.innerHTML = "<span>" + ev.year.value + "</span>";
   }
@@ -1569,6 +1579,8 @@ function updateHUD(){
   els.modeTxt.textContent = state.settings.chronicle ? t("mode.chronicle") : t("mode.classic");
   const yh = document.getElementById("thYear");
   if (yh) yh.innerHTML = t(state.settings.chronicle ? "th.date" : "th.year");
+  const cl = document.getElementById("chronLegend");
+  if (cl) cl.style.display = state.settings.chronicle ? "" : "none";
   const lbl = document.getElementById("btnHintLbl");
   if (lbl) lbl.textContent = t("btn.hint", { n: HINT_COST });
   els.btnHint.disabled = state.status !== "playing" || state.hintUsed || attemptsUsed() + HINT_COST > state.maxGuesses;
@@ -1644,6 +1656,11 @@ function renderAnswerPanel(){
       return '<div class="sb"><span class="lb">' + i18n.statLabel(k) + '</span><span class="bar"><i style="width:' +
         (a[k] * 10) + '%"></i></span><span class="v">' + a[k] + "</span></div>";
     }).join("") + "</div>";
+}
+/** Компактная дата для узкой ячейки: «30.04.14» (день.месяц.год). */
+function shortDate(iso){
+  const [y, m, d] = iso.split("-");
+  return d + "." + m + "." + y.slice(2);
 }
 function fmtDate(l){
   return i18n.formatDate(l);

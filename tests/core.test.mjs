@@ -281,3 +281,20 @@ test("мобильные подписи оружия: у каждого оруж
     for (const [w, s] of Object.entries(short)) assert.ok(s.length <= 9, `${lang}.${w} слишком длинное: ${s}`);
   }
 });
+
+test("режим «Хроника»: в ячейке видна полная дата (с годом), а не только ММ-ДД", () => {
+  const html = readFileSync(path.join(here, "..", "index.html"), "utf8");
+  // старый баг: label.slice(5) отрезал год, и все легенды 2014 выглядели одинаково
+  assert.ok(!/ev\.year\.label\.slice\(5\)/.test(html), "год не должен отрезаться");
+  assert.match(html, /shortDate\(ev\.year\.label\)/, "должна использоваться короткая дата с годом");
+  // короткая дата формата ДД.ММ.ГГ
+  const m = html.match(/function shortDate\(iso\)\{([\s\S]*?)\n\}/);
+  assert.ok(m, "shortDate должна существовать");
+  const shortDate = new Function("return function(iso){" + m[1] + "}")();
+  assert.equal(shortDate("2014-04-30"), "30.04.14");
+  assert.equal(shortDate("2022-07-27"), "27.07.22");
+  assert.equal(shortDate("2026-11-18"), "18.11.26");
+  // даты разных легенд различаются
+  const d1 = shortDate(byName("Bödvar").date), d2 = shortDate(byName("Gnash").date);
+  assert.notEqual(d1, d2);
+});
