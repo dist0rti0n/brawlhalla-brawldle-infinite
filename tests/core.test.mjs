@@ -298,3 +298,19 @@ test("режим «Хроника»: в ячейке видна полная д�
   const d1 = shortDate(byName("Bödvar").date), d2 = shortDate(byName("Gnash").date);
   assert.notEqual(d1, d2);
 });
+
+test("мобильная сетка: шапка и строки используют один набор колонок", () => {
+  const html = readFileSync(path.join(here, "..", "index.html"), "utf8");
+  const mobile = html.slice(html.indexOf("/* ================= Mobile"));
+  // одна переменная трека для шапки и строк — иначе колонки разъезжаются
+  assert.match(mobile, /--mcols:/, "должна быть переменная --mcols");
+  assert.match(mobile, /\.head-row\{grid-template-columns:var\(--mcols\)/, "шапка использует --mcols");
+  assert.match(mobile, /grid-template-columns:var\(--mcols\);/, "строки используют --mcols");
+  // дата — 6-я колонка, оружие — 7-я, явно в обеих сетках
+  assert.match(mobile, /\.row \.cell\.year\{grid-column:6;/, "дата должна стоять в колонке 6");
+  assert.match(mobile, /grid-column:7;grid-row:2/, "оружие должно стоять в колонке 7");
+  assert.match(mobile, /:nth-child\(6\)\{grid-column:7/, "заголовок оружия — колонка 7");
+  assert.match(mobile, /:nth-child\(7\)\{grid-column:6/, "заголовок даты — колонка 6");
+  // на узких экранах дата должна уменьшаться, иначе обрезается
+  assert.match(mobile, /\.chron-date\{font-size:10\.5px/);
+});
