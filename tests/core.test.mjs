@@ -299,18 +299,27 @@ test("режим «Хроника»: в ячейке видна полная д�
   assert.notEqual(d1, d2);
 });
 
-test("мобильная сетка: шапка и строки используют один набор колонок", () => {
+test("мобильная сетка: тот же порядок колонок, что на десктопе, и без сдвига подписей", () => {
   const html = readFileSync(path.join(here, "..", "index.html"), "utf8");
   const mobile = html.slice(html.indexOf("/* ================= Mobile"));
-  // одна переменная трека для шапки и строк — иначе колонки разъезжаются
+
+  // одна переменная трека для шапки и строк
   assert.match(mobile, /--mcols:/, "должна быть переменная --mcols");
   assert.match(mobile, /\.head-row\{grid-template-columns:var\(--mcols\)/, "шапка использует --mcols");
   assert.match(mobile, /grid-template-columns:var\(--mcols\);/, "строки используют --mcols");
-  // дата — 6-я колонка, оружие — 7-я, явно в обеих сетках
-  assert.match(mobile, /\.row \.cell\.year\{grid-column:6;/, "дата должна стоять в колонке 6");
-  assert.match(mobile, /grid-column:7;grid-row:2/, "оружие должно стоять в колонке 7");
-  assert.match(mobile, /:nth-child\(6\)\{grid-column:7/, "заголовок оружия — колонка 7");
-  assert.match(mobile, /:nth-child\(7\)\{grid-column:6/, "заголовок даты — колонка 6");
-  // на узких экранах дата должна уменьшаться, иначе обрезается
-  assert.match(mobile, /\.chron-date\{font-size:10\.5px/);
+
+  // порядок как на десктопе: оружие (6) перед годом/датой (7)
+  assert.match(mobile, /grid-column:6;grid-row:2/, "оружие должно стоять в колонке 6");
+  assert.match(mobile, /\.row \.cell\.year\{grid-column:7;/, "год/дата должны стоять в колонке 7");
+
+  // шапка НЕ переставляет элементы (раньше отсюда брался сдвиг подписей)
+  assert.ok(!/:nth-child\(6\)\{grid-column:7/.test(mobile), "шапка не должна переставлять колонки");
+  assert.ok(!/:nth-child\(7\)\{grid-column:6/.test(mobile), "шапка не должна переставлять колонки");
+
+  // статы закреплены в колонках 2–5: name растянут на всю строку,
+  // и без явного закрепления авторазмещение ставило их в 1–4 (сдвиг подписей)
+  for (const n of [2, 3, 4, 5]) {
+    assert.ok(new RegExp(`\\.row \\.cell\\.stat:nth-child\\(${n}\\)\\{grid-column:${n}\\}`).test(mobile),
+      `стат ${n} должен быть закреплён в колонке ${n}`);
+  }
 });
